@@ -1,0 +1,31 @@
+---
+/** `dated`: one line each, for the home page. `ruled`: dashes between entries, for the index. */
+import { isoDate, readingMinutes, type Writeup } from '@/lib/writeups';
+import Rule from './Rule.astro';
+interface Props { posts: Writeup[]; variant?: 'dated' | 'ruled' }
+const { posts, variant = 'ruled' } = Astro.props;
+---
+{variant === 'dated' ? (
+  <ul class="plain">
+    {posts.map((p) => (
+      <li><time datetime={isoDate(p.data.date)}>{isoDate(p.data.date)}</time>{' — '}<a href={`/write-ups/${p.id}/`}>{p.data.title}</a></li>
+    ))}
+  </ul>
+) : (
+  posts.map((p) => (
+    <article>
+      <Rule />
+      <h2><a href={`/write-ups/${p.id}/`}>{p.data.title}</a></h2>
+      <p class="meta muted">
+        <time datetime={isoDate(p.data.date)}>{isoDate(p.data.date)}</time>{` · ${readingMinutes(p.body)} min`}{p.data.draft && ' · draft'}
+      </p>
+      <p>{p.data.description}</p>
+    </article>
+  ))
+)}
+<style>
+  article h2 { margin: 0; }
+  article .meta { margin: .15rem 0 .6rem; font-size: .9em; }
+  .meta time { font-size: 1em; }
+  article :global(hr) { margin-top: 1.1rem; }
+</style>

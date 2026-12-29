@@ -1,0 +1,25 @@
+---
+/** On a write-up: its own topics. On the index: every topic, with the open one marked. */
+import { countTopics } from '@/lib/writeups';
+import type { ModuleContext } from './ModuleStack.astro';
+import Module from './Module.astro';
+type Props = ModuleContext;
+const { posts, post, topic } = Astro.props;
+const topics = countTopics(posts).filter((t) => !post || post.data.topics.includes(t.topic));
+---
+{topics.length > 0 && (
+  <Module title="Topics">
+    <div class="menu">
+      {!post && (
+        <a class:list={['menu-item', { active: !topic }]} aria-current={!topic ? 'page' : undefined} href="/write-ups/">
+          <span>all</span><span>{posts.length}</span>
+        </a>
+      )}
+      {topics.map((t) => (
+        <a class:list={['menu-item', { active: t.topic === topic }]} aria-current={t.topic === topic ? 'page' : undefined} href={`/write-ups/topics/${t.topic}/`}>
+          <span>{t.topic}</span><span>{t.count}</span>
+        </a>
+      ))}
+    </div>
+  </Module>
+)}

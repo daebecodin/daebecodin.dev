@@ -1,15 +1,39 @@
 ---
-import Page from '../layouts/Page.astro';
-import { siteConfig } from '../../lib/site';
+import Base from '@/layouts/Base.astro';
+import PostList from '@/components/PostList.astro';
+import { elsewhere, layout } from '@/config/site';
+import { getProjects, projectUrl } from '@/lib/projects';
+import { getWriteups } from '@/lib/writeups';
+
+const posts = (await getWriteups()).slice(0, 5);
+const projects = await getProjects();
+
+// Any name that isn't built in is a Markdown file in src/data/home/.
+const files = import.meta.glob<{ frontmatter: { title: string }; Content: any }>('/src/data/home/*.md', { eager: true });
+const builtIn = ['writeups', 'fun', 'elsewhere'];
+const text = (name: string) => {
+  const file = files[`/src/data/home/${name}.md`];
+  if (!file) throw new Error(`layout.home lists "${name}", but there is no src/data/home/${name}.md`);
+  return file;
+};
 ---
-<Page title="Home" active="/">
-  <h1>Hi, I’m Durand.</h1>
-  <p>I study computer science at San Francisco State University. I build software projects and <a href="/writing">write down</a> the useful parts along the way.</p>
-  <p>Right now I’m learning modern C++ and the Windows API while building <a href="/about#account-armory">Account Armory</a>.</p>
-  <dl class="contacts">
-    <dt>Email</dt><dd><a href={'mailto:' + siteConfig.email}>{siteConfig.email}</a></dd>
-    <dt>Elsewhere</dt><dd>{Object.entries(siteConfig.social).map(([key, url]) =>
-      <a href={url}>{{ github: 'GitHub', linkedin: 'LinkedIn', x: 'X', youtube: 'YouTube' }[key as keyof typeof siteConfig.social]}</a>)}</dd>
-    <dt>Résumé</dt><dd><a href="/Resume.pdf">Download PDF</a></dd>
-  </dl>
-</Page>
+<Base>
+  {layout.home.map((name, i) => {
+    if (!builtIn.includes(name)) {
+      const { frontmatter, Content } = text(name);
+      return <section>{i === 0 ? <h1>{frontmatter.title}</h1> : <h2 class="top">{frontmatter.title}</h2>}<Content /></section>;
+    }
+    if (name === 'writeups' && posts.length > 0) return (
+      <section><h2 class="top"><a href="/write-ups/">Write-ups</a></h2><PostList posts={posts} variant="dated" /></section>
+    );
+    if (name === 'fun' && projects.length > 0) return (
+      <section>
+        <h2 class="top"><a href="/fun/">Fun</a></h2>
+        <ul>{projects.map((p) => <li><a href={projectUrl(p)}><strong>{p.data.title}</strong></a>{` - ${p.data.description}`}</li>)}</ul>
+      </section>
+    );
+    if (name === 'elsewhere' && elsewhere.length > 0) return (
+      <section><h2 class="top">Elsewhere</h2><ul>{elsewhere.map((l) => <li><a href={l.href} rel={l.href.startsWith('http') ? 'me' : undefined}>{l.label}</a></li>)}</ul></section>
+    );
+  })}
+</Base>

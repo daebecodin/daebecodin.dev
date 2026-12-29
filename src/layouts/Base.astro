@@ -1,0 +1,51 @@
+---
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-400-italic.css';
+import '@fontsource/ibm-plex-mono/latin-600.css';
+import '@fontsource/ibm-plex-mono/latin-700.css';
+import '@/styles/global.css';
+import Nav from '@/components/Nav.astro';
+import { site } from '@/config/site';
+
+interface Props { title?: string; description?: string; type?: 'website' | 'article'; wide?: boolean }
+const { title, description = site.description, type = 'website', wide = false } = Astro.props;
+const pageTitle = title ? `${title} | ${site.title}` : site.title;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={site.title} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:title" content={title ?? site.title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonical} />
+    {/* Runs before first paint, so a saved dark theme never flashes white. */}
+    <script is:inline>
+      (() => {
+        let saved = null;
+        try { saved = localStorage.getItem('theme'); } catch {}
+        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', dark);
+      })();
+    </script>
+  </head>
+  <body class="hack">
+    <a class="skip" href="#main">Skip to content</a>
+    <div class:list={['page', { wide }]}>
+      <Nav />
+      <main id="main"><slot /></main>
+    </div>
+  </body>
+</html>
+<style>
+  .page { max-width: var(--measure); margin: 0 auto; }
+  .page.wide { max-width: 1500px; }
+</style>

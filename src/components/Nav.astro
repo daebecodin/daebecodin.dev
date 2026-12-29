@@ -1,0 +1,20 @@
+---
+import { nav } from '@/config/site';
+import ThemeBulb from './ThemeBulb.astro';
+import Rule from './Rule.astro';
+
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+<nav aria-label="Main">
+  {nav.map(({ label, href }) => (
+    <a href={href} aria-current={isCurrent(href) ? 'page' : undefined}>{label}</a>
+  ))}
+  <ThemeBulb />
+</nav>
+<Rule />
+<style>
+  nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 2.5ch; }
+  nav a[aria-current] { color: var(--ink); font-weight: 700; }
+  nav a[aria-current]:hover { color: var(--on-accent); }
+</style>

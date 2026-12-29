@@ -1,0 +1,8 @@
+---
+interface Props { type?: 'info' | 'success' | 'warning' | 'error'; title?: string }
+const { type = 'info', title } = Astro.props;
+---
+<div class={`alert alert-${type}`} role="note">
+  {title && <p><strong>{title}</strong></p>}
+  <slot />
+</div>

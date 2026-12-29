@@ -1,0 +1,46 @@
+---
+import type { ModuleContext } from './ModuleStack.astro';
+import Module from './Module.astro';
+type Props = ModuleContext;
+const items = (Astro.props.headings ?? []).filter((h) => h.depth === 2 || h.depth === 3);
+---
+{items.length > 1 && (
+  <Module title="Contents">
+    <nav aria-label="Contents">
+      <ul class="plain">
+        {items.map((h) => (
+          <li class={`d${h.depth}`}><a href={`#${h.slug}`} data-toc>{h.text}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </Module>
+)}
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('a[data-toc]')];
+  const targets = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+
+  // The current section is the last heading above the top fifth of the screen.
+  const mark = () => {
+    const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2 && scrollY > 0;
+    let current = atEnd ? targets.length - 1 : 0;
+    if (!atEnd) targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top < innerHeight / 5) current = i; });
+    links.forEach((a, i) => (i === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+  };
+  if (links.length) {
+    let queued = false;
+    addEventListener('scroll', () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; mark(); });
+    }, { passive: true });
+    mark();
+  }
+</script>
+<style>
+  nav ul.plain { margin: 0; }
+  nav ul.plain > li { position: relative; padding-left: 2ch; margin-bottom: .3rem; }
+  nav ul.plain > li.d3 { padding-left: 4ch; }
+  a[aria-current] { color: var(--ink); font-weight: 700; }
+  a[aria-current]:hover { color: var(--on-accent); }
+  li:has(a[aria-current])::before { content: '>'; position: absolute; left: 0; color: var(--heading); font-weight: 700; }
+</style>

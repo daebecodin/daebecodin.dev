@@ -1,25 +1,38 @@
 # daebecodin.dev
 
-Durand Dyer’s personal website, built with Astro, TypeScript, and MDX.
-
-## Local development
-
-Use Node.js 22.16 or later in the 22.x line and pnpm 9.12.3.
+Portfolio site built with [Astro](https://docs.astro.build) and [hack.css](https://hackcss.egoist.dev/).
 
 ```sh
 pnpm install
-pnpm dev
-pnpm check
-pnpm build
-pnpm preview --host 127.0.0.1 --port 4321
+pnpm dev      # http://localhost:4321
+pnpm build    # static site in dist/
+pnpm check    # type check
 ```
 
-Open http://127.0.0.1:4321 for the production preview.
+Needs Node 22.23.4 or newer.
 
-## Editing
+## Writing
 
-- Home and About live in `src/pages/`. Social links, projects, and skills live in `lib/`.
-- Copy `content/blog/_template.mdx` to a new filename. Set a publication date in YYYY-MM-DD format and set `draft: false` to publish. The filename supplies the post slug.
-- The Writing index, RSS feed, sitemap, and individual post pages use the same published collection. Article navigation uses the headings and IDs produced by Astro. Use fenced code and dollar-delimited math in MDX.
-- The writing index is at `/writing`. Existing articles keep their `/blog/<slug>` URLs. The old blog, projects, and experience indexes redirect to their corresponding pages.
-- Shared layout and styles live in `src/layouts/Page.astro` and `src/styles/site.css`. Fonts, résumé, and project images are served from `public/`.
+With `pnpm dev` running, open <http://localhost:4321/edit/>. It edits the files in
+`src/content/writeups/` directly and shows the real page beside them. It exists only on
+the dev server: `pnpm build` leaves it out. New write-ups start as `draft: true`.
+
+## Math and plots
+
+
+- **Math:** `$inline$` and `$$display$$` in `.md` or `.mdx`, rendered by KaTeX during the build. Shorthands are in `src/lib/math.mjs`.
+- **Plots:** `<plot-embed name="name"></plot-embed>` in `.md` or `.mdx`. The files come from the separate plot kit; its `sync.sh` copies them to `public/plots/`. To load them from a hosted kit instead, change `plots` in `src/config/site.ts`.
+
+## Where things are
+
+| Path | What |
+| --- | --- |
+| `src/config/site.ts` | Name, links, and the order of sections on each page |
+| `src/data/home/` | Text sections on the home page |
+| `src/content/writeups/` | Write-ups, `.md` or `.mdx` |
+| `src/content/fun/` | Projects, shown under fun |
+| `src/pages/fun/` | Interactive projects with a page of their own; set `href: /fun/<name>/` on the project |
+| `src/styles/tokens.css` | Colors, font, column widths |
+| `src/components/modules/` | Rail and footer modules |
+| `src/editor/` | The local editor; remove `editor()` from `astro.config.mjs` to drop it |
+| `src/components/blocks/` | Blocks for `.mdx` files |

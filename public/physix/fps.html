@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physix frame timing check</title>
+<style>
+  :root { color-scheme: dark; font: 1rem system-ui; background: #080b10; color: #ededed }
+  main { margin: 12vh auto; max-width: 32rem; padding: 1rem }
+  output { font: bold 2rem monospace; color: #ffdc86 }
+</style>
+<main>
+  <h1>Browser frame timing</h1>
+  <p>This page measures animation callbacks with the simulator unloaded. Keep the tab visible for five seconds.</p>
+  <output>Measuring…</output>
+</main>
+<script>
+  const output = document.querySelector('output');
+  let start;
+  let intervals = 0;
+  function sample(now) {
+    if (start === undefined) start = now;
+    else intervals++;
+    const elapsed = now - start;
+    if (elapsed >= 1000) {
+      output.textContent = Math.round(1000 * intervals / elapsed) + ' fps';
+      start = now;
+      intervals = 0;
+    }
+    requestAnimationFrame(sample);
+  }
+  document.addEventListener('visibilitychange', () => {
+    start = undefined;
+    intervals = 0;
+  });
+  requestAnimationFrame(sample);
+</script>
+</html>

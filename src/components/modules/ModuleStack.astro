@@ -1,0 +1,28 @@
+---
+/**
+ * Turns a list of module names into components.
+ * To add one: create the component, add its name in src/config/modules.ts, map it here.
+ */
+import type { MarkdownHeading } from 'astro';
+import type { ModuleName } from '@/config/modules';
+import type { Writeup } from '@/lib/writeups';
+import Contents from './Contents.astro';
+import Topics from './Topics.astro';
+import Feed from './Feed.astro';
+import PrevNext from './PrevNext.astro';
+import Related from './Related.astro';
+
+export interface ModuleContext {
+  posts: Writeup[];
+  post?: Writeup;
+  headings?: MarkdownHeading[];
+  topic?: string;
+}
+interface Props { names: ModuleName[]; context: ModuleContext }
+const { names, context } = Astro.props;
+const registry = { contents: Contents, topics: Topics, feed: Feed, prevnext: PrevNext, related: Related };
+---
+{names.map((name) => {
+  const Part = registry[name];
+  return <Part {...context} />;
+})}

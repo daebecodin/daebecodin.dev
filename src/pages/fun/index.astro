@@ -1,0 +1,13 @@
+---
+import Base from '@/layouts/Base.astro';
+import { getProjects, projectUrl } from '@/lib/projects';
+const projects = await getProjects();
+---
+<Base title="Fun" description="Projects and experiments.">
+  <h1>Fun</h1>
+  <p>Projects and experiments. The longer stories behind them are in <a href="/write-ups/">write-ups</a>.</p>
+  <ul class="plain">
+    {projects.map((p) => <li><a href={projectUrl(p)}><strong>{p.data.title}</strong></a><p>{p.data.description}</p></li>)}
+  </ul>
+</Base>
+<style>ul { max-width: var(--measure); } li { margin-bottom: 1.2rem; } li p { margin: .1rem 0 0; }</style>

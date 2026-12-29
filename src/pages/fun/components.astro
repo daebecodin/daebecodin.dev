@@ -1,0 +1,24 @@
+---
+import Base from '@/layouts/Base.astro';
+import Callout from '@/components/blocks/Callout.astro';
+const kinds = ['default', 'primary', 'success', 'info', 'warning', 'error'];
+---
+<Base title="Component sheet" description="hack.css components in this site's colors.">
+  <div class="sheet">
+    <h1>Component sheet</h1>
+    <p>The class names are hack.css's own, so <a href="https://hackcss.egoist.dev/">its docs</a> apply as they are.</p>
+    <h2>Buttons</h2>
+    <div class="row">{kinds.map((k) => <button class={`btn btn-${k} btn-ghost`}>{k}</button>)}</div>
+    <h2>Callouts</h2>
+    {(['info', 'success', 'warning', 'error'] as const).map((t) => <Callout type={t}><p>{t} message</p></Callout>)}
+    <h2>Card</h2>
+    <div class="card"><header class="card-header">title</header><div class="card-content"><div class="inner">Cards suit anything that needs a frame and a name.</div></div></div>
+    <h2>Menu</h2>
+    <div class="menu narrow"><a class="menu-item active" href="#menu"><span>open item</span><span>»</span></a><a class="menu-item" href="#menu"><span>other item</span><span>»</span></a></div>
+    <h2>Progress</h2>
+    <div class="progress-bar progress-bar-show-percent"><div class="progress-bar-filled" style="width: 40%" data-filled="Loading 40%"></div></div>
+    <h2>Form</h2>
+    <form class="form"><fieldset class="form-group"><label for="name">NAME:</label><input id="name" class="form-control" type="text" placeholder="type your name..." /></fieldset></form>
+  </div>
+</Base>
+<style>.sheet { max-width: var(--measure); } .row { display: flex; flex-wrap: wrap; gap: .75rem; } .narrow { max-width: var(--rail); }</style>

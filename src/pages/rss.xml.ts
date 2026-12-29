@@ -1,13 +1,19 @@
 import rss from '@astrojs/rss';
-import { siteConfig } from '../../lib/site';
-import { publishedPosts } from '../posts';
+import type { APIContext } from 'astro';
+import { site } from '@/config/site';
+import { getWriteups } from '@/lib/writeups';
 
-export async function GET() {
+export async function GET(context: APIContext) {
   return rss({
-    site: siteConfig.url, title: siteConfig.name, description: siteConfig.description,
-    items: (await publishedPosts()).map(({ data, id }) => ({
-      title: data.title, description: data.description,
-      pubDate: new Date(data.publishedAt), link: '/blog/' + id,
+    title: site.title,
+    description: site.description,
+    site: context.site!,
+    items: (await getWriteups()).map(({ id, data }) => ({
+      title: data.title,
+      description: data.description,
+      pubDate: data.date,
+      categories: data.topics,
+      link: `/write-ups/${id}/`,
     })),
   });
 }

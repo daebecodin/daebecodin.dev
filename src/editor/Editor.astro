@@ -1,0 +1,207 @@
+---
+/** Served at /edit/ by `pnpm dev` only. Edits the files in src/content/writeups. */
+import Base from '@/layouts/Base.astro';
+const tools = [
+  { name: 'heading', before: '## ', line: true },
+  { name: 'bold', before: '**', after: '**' },
+  { name: 'italic', before: '*', after: '*' },
+  { name: 'code', before: '`', after: '`' },
+  { name: 'link', before: '[', after: '](https://)' },
+  { name: 'list', before: '- ', line: true },
+  { name: 'quote', before: '> ', line: true },
+  { name: 'math', before: '$', after: '$' },
+  { name: 'block', before: '```\n', after: '\n```' },
+];
+---
+<Base title="Editor" wide>
+  <h1>Editor</h1>
+  <div class="bar">
+    <label>file <select id="file"></select></label>
+    <button class="btn btn-default btn-ghost" id="new" type="button">New</button>
+    <button class="btn btn-default btn-ghost" id="save" type="button">Save</button>
+    <a id="open" href="/write-ups/">open page</a>
+    <span id="status" role="status"></span>
+  </div>
+  <form id="create" class="bar" hidden>
+    <label>title <input id="title" type="text" autocomplete="off" required /></label>
+    <label>type <select id="ext"><option value="md">.md</option><option value="mdx">.mdx (callouts, columns)</option></select></label>
+    <button class="btn btn-default btn-ghost" type="submit">Create draft</button>
+    <button class="btn btn-default btn-ghost" id="cancel" type="button">Cancel</button>
+  </form>
+  <div class="panes">
+    <div class="write">
+      <div class="tools" role="group" aria-label="Formatting">
+        {tools.map((t) => <button type="button" data-before={t.before} data-after={t.after ?? ''} data-line={t.line ? '' : undefined}>{t.name}</button>)}
+      </div>
+      <textarea id="source" spellcheck="true" aria-label="Markdown source" disabled></textarea>
+      <p class="muted hint"><span id="words">0</span> words. Ctrl/Cmd+S saves and refreshes the preview. Set <code>draft: false</code> to publish with your next build.</p>
+    </div>
+    <iframe id="preview" title="Preview"></iframe>
+  </div>
+</Base>
+<script>
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const picker = $<HTMLSelectElement>('file');
+  const source = $<HTMLTextAreaElement>('source');
+  const preview = $<HTMLIFrameElement>('preview');
+  const status = $('status');
+  const create = $<HTMLFormElement>('create');
+
+  let file = '';
+  let saved = '';
+  let mtime = 0;
+  let saving = false;
+
+  const pageOf = (f: string) => `/write-ups/${f.replace(/\.mdx?$/, '').toLowerCase().replace(/ /g, '-')}/`;
+  const dirty = () => source.value !== saved;
+  const say = (text: string, bad = false) => { status.textContent = text; status.classList.toggle('bad', bad); };
+  const refresh = () => {
+    $('words').textContent = String(source.value.replace(/^---[\s\S]*?\n---/, '').split(/\s+/).filter(Boolean).length);
+    if (!saving) say(dirty() ? 'unsaved changes' : 'saved');
+  };
+
+  async function api(method: string, body?: object, query = '') {
+    const res = await fetch(`/__editor${query}`, {
+      method,
+      headers: body ? { 'content-type': 'application/json' } : undefined,
+      body: body && JSON.stringify(body),
+    });
+    const data = await res.json();
+    if (!res.ok) throw Object.assign(new Error(data.error), { status: res.status });
+    return data;
+  }
+
+  /** Shows the real page. A new file takes the dev server a moment to pick up, so wait for it. */
+  async function show() {
+    const url = pageOf(file);
+    $<HTMLAnchorElement>('open').href = url;
+    for (let i = 0; i < 12; i++) {
+      if ((await fetch(url)).ok) break;
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    if (url !== pageOf(file)) return;
+    const y = preview.contentWindow?.location.pathname === url ? preview.contentWindow.scrollY : 0;
+    preview.onload = () => preview.contentWindow?.scrollTo({ top: y, behavior: 'instant' });
+    preview.src = url;
+    if (preview.contentWindow?.location.pathname === url) preview.contentWindow.location.reload();
+  }
+
+  async function open(name: string) {
+    const data = await api('GET', undefined, `?file=${encodeURIComponent(name)}`);
+    file = name;
+    picker.value = name;
+    source.value = saved = data.source;
+    mtime = data.mtime;
+    source.disabled = false;
+    history.replaceState(null, '', `?file=${encodeURIComponent(name)}`);
+    refresh();
+    guard(show()); // Not awaited, so typing can start before the preview is ready.
+  }
+
+  async function list() {
+    const files: string[] = await api('GET');
+    picker.replaceChildren(...files.map((f) => new Option(f, f)));
+    return files;
+  }
+
+  async function save(force = false): Promise<void> {
+    if (!file || saving) return;
+    saving = true;
+    say('saving...');
+    const text = source.value;
+    try {
+      ({ mtime } = await api('PUT', { file, source: text, mtime, force }));
+      saved = text;
+      saving = false;
+      refresh();
+      await show();
+    } catch (e) {
+      saving = false;
+      const err = e as Error & { status?: number };
+      if (err.status === 409 && confirm(`${err.message} Overwrite it with your version?`)) return save(true);
+      say(`not saved. ${err.message}`, true);
+    }
+  }
+
+  const leave = () => !dirty() || confirm('Discard unsaved changes?');
+  const guard = (p: Promise<unknown>) => p.catch((e) => say(e.message, true));
+
+  picker.onchange = () => { if (leave()) guard(open(picker.value)); else picker.value = file; };
+  $('save').onclick = () => save();
+  source.oninput = refresh;
+  addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
+  });
+  addEventListener('beforeunload', (e) => { if (dirty()) e.preventDefault(); });
+
+  $('new').onclick = () => { create.hidden = false; $('title').focus(); };
+  $('cancel').onclick = () => { create.hidden = true; };
+  create.onsubmit = (e) => {
+    e.preventDefault();
+    if (!leave()) return;
+    const now = new Date();
+    const date = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+    guard((async () => {
+      const made = await api('POST', { title: $<HTMLInputElement>('title').value, ext: $<HTMLSelectElement>('ext').value, date });
+      create.reset();
+      create.hidden = true;
+      await list();
+      await open(made.file);
+      source.focus();
+      source.setSelectionRange(source.value.length, source.value.length);
+    })());
+  };
+
+  // execCommand keeps the browser's own undo history, which setting .value would erase.
+  const insert = (text: string) => { source.focus(); document.execCommand('insertText', false, text); };
+  document.querySelectorAll<HTMLButtonElement>('.tools button').forEach((b) => {
+    b.onclick = () => {
+      const { before = '', after = '' } = b.dataset;
+      let { selectionStart: from, selectionEnd: to } = source;
+      if ('line' in b.dataset) {
+        from = source.value.lastIndexOf('\n', from - 1) + 1;
+        const text = source.value.slice(from, to);
+        source.focus();
+        source.setSelectionRange(from, to);
+        insert(text.split('\n').map((l) => before + l).join('\n'));
+      } else {
+        const text = source.value.slice(from, to);
+        insert(before + text + after);
+        source.setSelectionRange(from + before.length, from + before.length + text.length);
+      }
+    };
+  });
+
+  // Saving makes the dev server reload every open page. Keep this one, so the cursor stays put.
+  import.meta.hot?.on('vite:beforeFullReload', () => new Promise<void>(() => {}));
+
+  guard((async () => {
+    const params = new URLSearchParams(location.search);
+    const files = await list();
+    const wanted = params.get('file');
+    const first = files.find((f) => f === wanted) ?? files.find((f) => f.replace(/\.mdx?$/, '') === wanted) ?? files[0];
+    if (first) await open(first); else say('No write-ups yet. Press New.');
+    if (params.has('new')) $('new').click();
+  })());
+</script>
+<style>
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 2ch; margin: .75rem 0; }
+  .bar[hidden] { display: none; }
+  .bar .btn { padding: .35rem 1.5ch; }
+  select, input, textarea { font-size: 1rem; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 0; padding: .35rem 1ch; max-width: 100%; }
+  #status { color: var(--muted); }
+  #status.bad { color: var(--error); }
+  .panes { display: grid; gap: 1rem; }
+  .write { display: flex; flex-direction: column; min-width: 0; }
+  .tools { display: flex; flex-wrap: wrap; gap: 0 2ch; padding: .35rem 1ch; border: 1px solid var(--rule); border-bottom: 0; background: var(--surface); }
+  .tools button { border: 0; padding: .2rem 0; background: none; color: var(--ink); cursor: pointer; font-size: 1rem; }
+  .tools button:hover { background: var(--accent); color: var(--on-accent); }
+  textarea { width: 100%; height: 65vh; padding: 1rem; line-height: 1.5; resize: vertical; tab-size: 2; }
+  iframe { width: 100%; height: 75vh; border: 1px solid var(--rule); background: var(--bg); }
+  .hint { font-size: .9em; }
+  @media (min-width: 1000px) {
+    .panes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    textarea, iframe { height: calc(100vh - 18rem); min-height: 24rem; }
+    iframe { height: calc(100vh - 16rem); }
+  }
+</style>

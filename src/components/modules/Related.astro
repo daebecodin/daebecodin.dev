@@ -1,0 +1,14 @@
+---
+/** Up to three write-ups that share the most topics. */
+import type { ModuleContext } from './ModuleStack.astro';
+import Module from './Module.astro';
+import PostList from '../PostList.astro';
+type Props = ModuleContext;
+const { posts, post } = Astro.props;
+const shared = (topics: string[]) => topics.filter((t) => post?.data.topics.includes(t)).length;
+const related = posts
+  .filter((p) => p.id !== post?.id && shared(p.data.topics) > 0)
+  .sort((a, b) => shared(b.data.topics) - shared(a.data.topics))
+  .slice(0, 3);
+---
+{related.length > 0 && <Module title="Related"><PostList posts={related} variant="dated" /></Module>}

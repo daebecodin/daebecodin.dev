@@ -1,0 +1,8 @@
+---
+interface Props { caption: string }
+---
+<figure>
+  <slot />
+  <figcaption class="muted">{Astro.props.caption}</figcaption>
+</figure>
+<style>figure { margin: 1rem 0; } figcaption { font-size: .9em; }</style>

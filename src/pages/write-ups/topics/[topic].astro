@@ -1,0 +1,8 @@
+---
+import WriteupsIndex from '@/components/WriteupsIndex.astro';
+import { countTopics, getWriteups } from '@/lib/writeups';
+export async function getStaticPaths() {
+  return countTopics(await getWriteups()).map(({ topic }) => ({ params: { topic } }));
+}
+---
+<WriteupsIndex topic={Astro.params.topic} />

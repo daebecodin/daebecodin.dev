@@ -1,0 +1,54 @@
+---
+/** Bulb on = light mode, bulb off = dark mode. CSS picks the icon from <html class="dark">. */
+---
+<button type="button" id="theme-bulb" aria-label="Switch to dark mode" title="Switch to dark mode">
+  <svg class="on" viewBox="0 0 24 24" aria-hidden="true">
+    <path class="rays" d="M12 .8v2M3.6 4.1 5 5.5M20.4 4.1 19 5.5M.9 11.8h2M21.1 11.8h2" />
+    <path class="glass" d="M8.8 17.2c0-1.7-.8-2.5-1.7-3.5a6.3 6.3 0 1 1 9.8 0c-.9 1-1.7 1.8-1.7 3.5z" />
+    <path d="M9.2 20h5.6M10.4 22.8h3.2" />
+  </svg>
+  <svg class="off" viewBox="0 0 24 24" aria-hidden="true">
+    <path class="glass" d="M8.8 17.2c0-1.7-.8-2.5-1.7-3.5a6.3 6.3 0 1 1 9.8 0c-.9 1-1.7 1.8-1.7 3.5z" />
+    <path d="M9.2 20h5.6M10.4 22.8h3.2M10 10.6l2 1.6 2-1.6M12 12.2v5" />
+  </svg>
+</button>
+<script>
+  const root = document.documentElement;
+  const bulb = document.getElementById('theme-bulb')!;
+
+  const label = () => {
+    const text = `Switch to ${root.classList.contains('dark') ? 'light' : 'dark'} mode`;
+    bulb.setAttribute('aria-label', text);
+    bulb.title = text;
+  };
+  label();
+
+  bulb.addEventListener('click', () => {
+    const dark = root.classList.toggle('dark');
+    try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch {}
+    label();
+  });
+
+  // Keep other open tabs (and the editor's preview) in step.
+  addEventListener('storage', (e) => {
+    if (e.key !== 'theme' || !e.newValue) return;
+    root.classList.toggle('dark', e.newValue === 'dark');
+    label();
+  });
+
+  // Follow the system until the visitor picks a side.
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    try { if (localStorage.getItem('theme')) return; } catch {}
+    root.classList.toggle('dark', e.matches);
+    label();
+  });
+</script>
+<style>
+  button { display: inline-grid; place-items: center; width: 2rem; height: 2rem; margin: -.4rem 0; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+  svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .on .glass { fill: var(--accent); }
+  .off { display: none; }
+  :global(.dark) .on { display: none; }
+  :global(.dark) .off { display: block; }
+  button:hover { color: var(--heading); }
+</style>

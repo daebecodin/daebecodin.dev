@@ -1,0 +1,12 @@
+---
+/** The frame every rail and footer module shares. */
+interface Props { title: string }
+---
+<section class="module">
+  <h2>{Astro.props.title}</h2>
+  <slot />
+</section>
+<style>
+  .module { margin-bottom: 1.5rem; }
+  .module h2 { margin: 0 0 .5rem; }
+</style>

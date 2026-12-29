@@ -1,0 +1,62 @@
+/* Change the look here. The four `--p-*` values in each theme are the palette; the rest is mixed from them. */
+:root {
+  color-scheme: light;
+  /* colorhunt.co/palette/ff9e20215e611d2128f4f2f2 */
+  --p-bg: #f4f2f2;
+  --p-ink: #1d2128;
+  --p-support: #215e61;
+  --p-accent: #ff9e20;
+
+  --heading: var(--p-support);
+  --surface: color-mix(in srgb, var(--p-support) 9%, var(--p-bg));
+  --rule: color-mix(in srgb, var(--p-support) 65%, var(--p-bg));
+  --string: color-mix(in srgb, var(--p-accent) 40%, var(--p-ink));
+  --error: #b3261e;
+}
+:root.dark {
+  color-scheme: dark;
+  /* colorhunt.co/palette/000000233d4dfe7f2deaecf0 */
+  --p-bg: #000000;
+  --p-ink: #eaecf0;
+  --p-support: #233d4d;
+  --p-accent: #fe7f2d;
+
+  --heading: var(--p-accent);
+  --surface: var(--p-support);
+  --rule: color-mix(in srgb, var(--p-support) 60%, var(--p-ink));
+  --string: color-mix(in srgb, var(--p-accent) 35%, var(--p-ink));
+  --error: #ff7a6b;
+}
+:root {
+  --bg: var(--p-bg);
+  --ink: var(--p-ink);
+  --accent: var(--p-accent);
+  --on-accent: #1d2128;
+  --muted: color-mix(in srgb, var(--p-ink) 72%, var(--p-bg));
+
+  --font: 'IBM Plex Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+  --size: 14px;
+  /* The text column is centered; the rail hangs in the margin to its right. */
+  --measure: 80ch;
+  --rail: 26ch;
+  --gap: 4ch;
+
+  /* Plots: line colors in order, then the heatmap and surface scale from low to high */
+  --plot-colors: var(--accent), var(--p-support), var(--ink), var(--string), #7fa39a, var(--error);
+  --plot-scale: #215e61, #7fa39a, #f4e3c8, #ffb95a, #fe7f2d;
+
+  /* Code highlighting */
+  --astro-code-foreground: var(--ink);
+  --astro-code-background: var(--surface);
+  --astro-code-token-keyword: var(--heading);
+  --astro-code-token-constant: var(--string);
+  --astro-code-token-string: var(--string);
+  --astro-code-token-string-expression: var(--string);
+  --astro-code-token-function: var(--ink);
+  --astro-code-token-parameter: var(--ink);
+  --astro-code-token-punctuation: var(--muted);
+  --astro-code-token-comment: var(--muted);
+  --astro-code-token-link: var(--ink);
+}
+/* Navy is too dark for a line on black */
+:root.dark { --plot-colors: var(--accent), var(--rule), var(--ink), var(--string), #7fa39a, var(--error); }

@@ -1,0 +1,23 @@
+---
+/** Shared by /write-ups/ and /write-ups/topics/<topic>/. */
+import Base from '@/layouts/Base.astro';
+import WithRail from '@/layouts/WithRail.astro';
+import PostList from './PostList.astro';
+import ModuleStack from './modules/ModuleStack.astro';
+import { layout } from '@/config/site';
+import { getWriteups } from '@/lib/writeups';
+interface Props { topic?: string }
+const { topic } = Astro.props;
+const posts = await getWriteups();
+const shown = topic ? posts.filter((p) => p.data.topics.includes(topic)) : posts;
+const { rail, footer } = layout.writeupsIndex;
+---
+<Base title={topic ? `Write-ups on ${topic}` : 'Write-ups'}>
+  <WithRail>
+    <h1>{topic ? `Write-ups: ${topic}` : 'Write-ups'}</h1>
+    {import.meta.env.DEV && <p><a href="/edit/?new">new write-up</a></p>}
+    {shown.length ? <PostList posts={shown} /> : <p>Nothing published yet.</p>}
+    <ModuleStack names={footer} context={{ posts, topic }} />
+    <ModuleStack slot="rail" names={rail} context={{ posts, topic }} />
+  </WithRail>
+</Base>

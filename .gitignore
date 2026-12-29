@@ -1,15 +1,13 @@
 # dependencies
 node_modules/
-.pnpm-home/
 .pnpm-store/
-.npm-cache/
 
-# next.js
-.next/
-out/
+# build output
+dist/
+.astro/
 
-# production
-build/
+# the previous site, kept locally
+_old-site/
 
 # local environment
 .env*
@@ -18,16 +16,5 @@ build/
 # editor and OS
 .idea/
 .DS_Store
-Thumbs.db
 *.swp
-
-# logs
 *.log
-
-# TypeScript
-*.tsbuildinfo
-next-env.d.ts
-
-# Astro
-.astro/
-dist/

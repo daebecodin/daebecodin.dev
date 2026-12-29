@@ -1,0 +1,8 @@
+---
+/** Write-ups whose frontmatter says `project: <id>`. Add it to any interactive project page too. */
+import PostList from './PostList.astro';
+import { getWriteups } from '@/lib/writeups';
+interface Props { id: string }
+const posts = (await getWriteups()).filter((p) => p.data.project === Astro.props.id);
+---
+{posts.length > 0 && <section><h2>Write-ups</h2><PostList posts={posts} variant="dated" /></section>}

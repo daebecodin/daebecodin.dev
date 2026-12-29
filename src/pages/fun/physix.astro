@@ -1,0 +1,12 @@
+---
+import Base from '@/layouts/Base.astro';
+import ProjectWriteups from '@/components/ProjectWriteups.astro';
+const viewer = '/physix/index.html';
+---
+<Base title="Physix" description="A gravity simulator in the browser." wide>
+  <h1>Physix</h1>
+  <p>Pick a preset, load it, then press Run. <a href={viewer}>Open full viewer</a></p>
+  <iframe src={viewer} title="Physix scene editor" allowfullscreen></iframe>
+  <ProjectWriteups id="physix" />
+</Base>
+<style>iframe { display: block; width: 100%; height: max(32rem, calc(100vh - 13rem)); border: 0; }</style>

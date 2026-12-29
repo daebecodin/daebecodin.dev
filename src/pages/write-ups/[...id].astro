@@ -1,0 +1,55 @@
+---
+import { render } from 'astro:content';
+import 'katex/dist/katex.min.css';
+import Base from '@/layouts/Base.astro';
+import WithRail from '@/layouts/WithRail.astro';
+import Rule from '@/components/Rule.astro';
+import ModuleStack from '@/components/modules/ModuleStack.astro';
+import { blocks } from '@/components/blocks';
+import { layout, site } from '@/config/site';
+import { getProjects, projectUrl } from '@/lib/projects';
+import { getWriteups, isoDate, readingMinutes, type Writeup } from '@/lib/writeups';
+
+export async function getStaticPaths() {
+  const posts = await getWriteups();
+  return posts.map((post) => ({ params: { id: post.id }, props: { post, posts } }));
+}
+interface Props { post: Writeup; posts: Writeup[] }
+const { post, posts } = Astro.props;
+const { title, description, date, updated, draft } = post.data;
+const { Content, headings } = await render(post);
+const project = post.data.project ? (await getProjects()).find((p) => p.id === post.data.project) : undefined;
+if (post.data.project && !project) {
+  throw new Error(`${post.id}: no project named "${post.data.project}" in src/content/fun`);
+}
+const rail = post.data.rail ?? layout.writeup.rail;
+const footer = post.data.footer ?? layout.writeup.footer;
+const context = { post, posts, headings };
+---
+<Base title={title} description={description} type="article">
+  <WithRail railFirst>
+    <header slot="header">
+      <h1>{title}</h1>
+      <p class="muted">{description}</p>
+      <p class="muted meta">
+        <time datetime={isoDate(date)}>{isoDate(date)}</time>
+        {updated && <Fragment>{' · updated '}<time datetime={isoDate(updated)}>{isoDate(updated)}</time></Fragment>}
+        {` · ${readingMinutes(post.body)} min`}{draft && ' · draft'}
+          {import.meta.env.DEV && <Fragment>{' · '}<a href={`/edit/?file=${encodeURIComponent(post.id)}`} target="_top">edit</a></Fragment>}
+      </p>
+      {project && <p>Project: <a href={projectUrl(project)}>{project.data.title}</a></p>}
+      <Rule />
+    </header>
+    <article>
+      <div class="prose"><Content components={blocks} /></div>
+    </article>
+    {footer.length > 0 && <footer><Rule /><ModuleStack names={footer} context={context} /></footer>}
+    {rail.length > 0 && <ModuleStack slot="rail" names={rail} context={context} />}
+  </WithRail>
+  <script is:inline defer src={`${site.plots}plot-embed.js`}></script>
+</Base>
+<style>
+  .meta { font-size: .9em; }
+  .meta time { font-size: 1em; }
+  footer { margin-top: 2rem; }
+</style>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plot</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  canvas { display: block; width: 100% !important; height: 100% !important; outline: none; }
+  button { position: absolute; right: 8px; bottom: 6px; border: 0; padding: 4px 6px; font: 12px 'IBM Plex Mono', Menlo, Consolas, monospace; background: none; color: inherit; text-decoration: underline; cursor: pointer; }
+  p { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; font: 13px Menlo, Consolas, monospace; }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
+<button id="play" type="button" hidden>pause</button>
+<p id="note">loading plot...</p>
+<script>
+  // Background, ink, support, accent. The page around the frame sends its own; these are for opening the plot alone.
+  const canvas = document.getElementById('canvas');
+  const play = document.getElementById('play');
+  const note = document.getElementById('note');
+  let colors = matchMedia('(prefers-color-scheme: dark)').matches
+    ? [0x000000, 0xeaecf0, 0x233d4d, 0xfe7f2d] : [0xf4f2f2, 0x1d2128, 0x215e61, 0xff9e20];
+  let ready = false;
+  const paint = () => {
+    const css = (n) => '#' + n.toString(16).padStart(6, '0');
+    document.body.style.background = css(colors[0]);
+    document.body.style.color = css(colors[1]);
+    if (ready) Module._plot_theme(...colors);
+  };
+  paint();
+  addEventListener('message', (e) => {
+    const c = e.source === parent && e.data?.plotColors;
+    if (Array.isArray(c) && c.length === 4 && c.every((n) => Number.isInteger(n) && n >= 0 && n <= 0xffffff)) { colors = c; paint(); }
+  });
+  if (parent !== window) parent.postMessage('plot-ready', '*');
+
+  // The wheel scrolls the page until the reader clicks the plot, then zooms it until they leave.
+  let active = false;
+  addEventListener('pointerdown', () => { active = true; }, true);
+  document.addEventListener('pointerleave', () => { active = false; });
+  addEventListener('wheel', (e) => { if (!active) e.stopImmediatePropagation(); }, { capture: true, passive: true });
+
+  var Module = {
+    canvas,
+    onAbort: () => { note.textContent = 'This plot could not start.'; note.style.display = 'grid'; },
+    onRuntimeInitialized: () => setTimeout(() => {
+      const size = () => {
+        const dpr = Math.min(devicePixelRatio || 1, 2);
+        Module._plot_resize(Math.round(innerWidth * dpr), Math.round(innerHeight * dpr), dpr);
+      };
+      let on = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const setPlay = () => { Module._plot_play(on ? 1 : 0); play.textContent = on ? 'pause' : 'play'; };
+      play.onclick = () => { on = !on; setPlay(); };
+      addEventListener('resize', size);
+      // Off-screen plots stop using the processor.
+      let shown = true;
+      new IntersectionObserver(([e]) => {
+        if (e.isIntersecting !== shown) { shown = e.isIntersecting; Module._plot_visible(shown ? 1 : 0); }
+      }).observe(canvas);
+      ready = true;
+      size(); paint(); setPlay();
+      play.hidden = false;
+      note.style.display = 'none';
+    }),
+  };
+</script>
+<script async type="text/javascript" src="index.js"></script>
+</body>
+</html>
+
+

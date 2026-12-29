@@ -1,0 +1,102 @@
+/* hack.css sits in a lower cascade layer, so any rule outside a layer beats it. */
+@import 'hack/dist/hack.css' layer(hack);
+@import 'hack/dist/dark.css' layer(hack);
+@import './tokens.css';
+
+html { font-size: var(--size); scrollbar-gutter: stable both-edges; scroll-padding-top: 1.5rem; }
+html, body { background: var(--bg); color: var(--ink); }
+body { padding: 1.75rem 2rem 4rem; }
+.hack, .hack :is(h1, h2, h3, h4, h5, h6, blockquote, code, em, strong), button, input, select, textarea {
+  font-family: var(--font);
+}
+.hack, .hack :is(p, li, blockquote, code, em, strong) { line-height: 1.4; }
+.hack :is(p, ul, ol, blockquote) { margin: .75rem 0; }
+
+/* Links: text color with an accent underline, since the light accent is too pale to read as text */
+a { color: var(--ink); border-bottom: 2px solid var(--accent); }
+a:hover { background: var(--accent); color: var(--on-accent); }
+::selection { background: var(--accent); color: var(--on-accent); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+strong, .dark strong { color: inherit; }
+.hack em { font-style: italic; }
+.hack em::before, .hack em::after { content: none; }
+.muted { color: var(--muted); }
+time { color: var(--muted); font-size: .9em; }
+img, svg, video { max-width: 100%; height: auto; }
+
+/* Headings: "# Title", one size, one color */
+.hack :is(h1, h2, h3, h4, h5, h6), .hack :is(h1, h2, h3, h4, h5, h6) a { color: var(--heading); }
+.hack :is(h1, h2, h3, h4, h5, h6) a:hover { background: var(--accent); color: var(--on-accent); }
+.hack :is(h1, h2, h3, h4, h5, h6) { margin: 1.5rem 0 .75rem; padding: 0; line-height: 1.4; font-weight: 700; }
+.hack h1 { display: block; overflow: visible; margin-top: 0; }
+.hack h1::before { content: '# '; }
+.hack h1::after { content: none; }
+.hack h1 + * { margin-top: .75rem; }
+.hack section > h2.top::before { content: '# '; }
+
+.hack :is(h2, h3, h4, h5, h6):has(> .hash)::before { content: none; }
+.hash { border: 0; white-space: pre; }
+h2 > .hash::before { content: '## '; }
+h3 > .hash::before { content: '### '; }
+h4 > .hash::before { content: '#### '; }
+h5 > .hash::before { content: '##### '; }
+h6 > .hash::before { content: '###### '; }
+
+/* Lists */
+.hack ul > li { display: list-item; list-style: square; padding: 0; margin-left: 2.5ch; }
+.hack ul > li::after { content: none; }
+.hack ul > li::marker { color: var(--muted); }
+.hack li > :is(ul, ol) { margin: 0; }
+.hack blockquote > :first-child { margin-top: 0; }
+.hack blockquote > :last-child { margin-bottom: 0; }
+.hack ul.plain > li { list-style: none; margin-left: 0; }
+
+/* Rules: a row of dashes, clipped at the column edge */
+.hack hr { margin: .6rem 0; height: 1.4rem; }
+.hack hr::after { content: '--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------'; color: var(--rule); white-space: nowrap; line-height: 1.4rem; }
+
+/* Code and tables */
+.hack code { font-weight: 600; color: inherit; }
+.hack pre, .dark pre { padding: 1rem; margin: 1rem 0; border: 0; background: var(--surface) !important; }
+.hack pre code { font-weight: 400; margin: 0; line-height: 1.5; }
+.dark pre code { color: inherit; }
+table, .dark table { color: inherit; margin: 1rem 0; }
+table thead th { font-size: 1em; text-align: left; }
+table tbody td:first-child { color: inherit; }
+table :is(td, th), .dark table :is(td, th) { border-color: var(--rule); line-height: 1.4; padding: .4rem .75rem; }
+
+/* Math */
+.katex { font-size: 1.15em; }
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: .25rem 0; }
+
+/* hack.css components, in the site's colors */
+.menu .menu-item, .dark .menu .menu-item { border-bottom-width: 1px; display: flex; justify-content: space-between; padding: .2rem 0; color: var(--muted); border-color: var(--rule); }
+.menu .menu-item:is(.active, :hover), .dark .menu .menu-item:is(.active, :hover) { color: var(--ink); border-color: var(--ink); }
+.menu .menu-item.active { font-weight: 700; }
+.card, .dark .card { border-color: var(--rule); }
+.card .card-header, .dark .card .card-header { background: var(--surface); color: var(--ink); border-bottom: 1px solid var(--rule); }
+.alert, .btn { --tone: var(--rule); }
+.alert-success, .btn-success { --tone: var(--p-support); }
+.dark :is(.alert-success, .btn-success) { --tone: color-mix(in srgb, var(--p-support) 80%, var(--p-ink)); }
+.alert-warning, .btn-warning, .btn-primary { --tone: var(--accent); }
+.alert-error, .btn-error { --tone: var(--error); }
+.alert { color: var(--ink); border: 2px solid var(--tone); margin: 1rem 0; }
+.alert > :first-child { margin-top: 0; }
+.alert > :last-child { margin-bottom: 0; }
+.form, .form-control { max-width: 100%; }
+.hack .btn { background: none; color: var(--ink); border: 2px solid var(--tone); font-family: var(--font); }
+.hack .btn:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.progress-bar { background: var(--surface); opacity: 1; }
+.progress-bar-filled { background: var(--accent); }
+.progress-bar-filled::before { border-top-color: var(--accent); }
+.progress-bar-filled::after { color: var(--ink); }
+.form-group label, .dark .form-group label, .form-control, .dark .form-control { color: var(--ink); border-color: var(--rule); }
+
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: .25rem; }
+
+@media (max-width: 600px) {
+  body { padding: 1.25rem 1rem 3rem; }
+  .prose table { display: block; overflow-x: auto; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }

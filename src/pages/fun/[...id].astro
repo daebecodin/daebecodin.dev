@@ -1,0 +1,36 @@
+---
+/** A project's page. Projects with their own `href` (like physix.astro) are skipped. */
+import { render } from 'astro:content';
+import 'katex/dist/katex.min.css';
+import Base from '@/layouts/Base.astro';
+import Rule from '@/components/Rule.astro';
+import ProjectWriteups from '@/components/ProjectWriteups.astro';
+import { blocks } from '@/components/blocks';
+import { site } from '@/config/site';
+import { getProjects, type Project } from '@/lib/projects';
+
+export async function getStaticPaths() {
+  return (await getProjects())
+    .filter((project) => !project.data.href)
+    .map((project) => ({ params: { id: project.id }, props: { project } }));
+}
+interface Props { project: Project }
+const { project } = Astro.props;
+const { title, description, links, status, tech } = project.data;
+const meta = [status, tech.join(' / ')].filter(Boolean).join(' · ');
+const { Content } = await render(project);
+---
+<Base title={title} description={description}>
+  <h1>{title}</h1>
+  <p class="muted">{description}</p>
+  {meta && <p class="muted meta">{meta}</p>}
+  {links.length > 0 && <ul>{links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>}
+  <Rule />
+  <div class="prose"><Content components={blocks} /></div>
+  <ProjectWriteups id={project.id} />
+  <script is:inline defer src={`${site.plots}plot-embed.js`}></script>
+</Base>
+<style>
+  .meta { font-size: .9em; }
+  .prose :global(iframe) { display: block; width: 100%; border: 0; }
+</style>

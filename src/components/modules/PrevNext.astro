@@ -1,0 +1,18 @@
+---
+import type { ModuleContext } from './ModuleStack.astro';
+type Props = ModuleContext;
+const { posts, post } = Astro.props;
+const i = posts.findIndex((p) => p.id === post?.id);
+const newer = i > 0 ? posts[i - 1] : undefined;
+const older = i >= 0 ? posts[i + 1] : undefined;
+---
+{(newer || older) && (
+  <nav aria-label="Older and newer write-ups">
+    <span>{older && <Fragment>{'<- '}<a href={`/write-ups/${older.id}/`} rel="prev">{older.data.title}</a></Fragment>}</span>
+    <span class="newer">{newer && <Fragment><a href={`/write-ups/${newer.id}/`} rel="next">{newer.data.title}</a>{' ->'}</Fragment>}</span>
+  </nav>
+)}
+<style>
+  nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 3ch; margin-bottom: 1.5rem; }
+  .newer { margin-left: auto; }
+</style>

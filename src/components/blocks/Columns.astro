@@ -1,0 +1,7 @@
+---
+/** Equal columns that stack on phones. Each direct child is one column. */
+---
+<div class="columns"><slot /></div>
+<style>
+  .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30ch), 1fr)); gap: 0 3ch; margin: 1rem 0; }
+</style>
